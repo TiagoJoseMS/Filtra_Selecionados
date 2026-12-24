@@ -1,59 +1,75 @@
-# Filtra Selecionados - Plugin QGIS
+# Filtra Selecionados (Filter Selected)
 
-# Descrição:
-O Filtra Selecionados é um plugin que aprimora o processo de filtragem no QGIS ao analisar a camada ativa e selecionar o campo mais adequado para aplicar um filtro baseado nas feições selecionadas. Ele foi projetado para proporcionar uma filtragem otimizada, em camadas vetoriais editáveis e não editáveis, como WFS ou CSV.
+Plugin do QGIS que filtra a camada vetorial ativa pelas feições selecionadas, escolhendo sozinho o campo mais adequado. Funciona no QGIS 3 (Qt5) e no QGIS 4 (Qt6), em português e inglês.
 
-#Motivação:
-A dificuldade em filtrar camadas vetoriais onde campos não seguem padrões claros ou a camada é de um tipo não editável, impossibilitando a criação de campos nata tabela de atributos que facilitassem esse processo, motivou o desenvolvimento deste plugin. Ele busca simplificar e tornar mais eficiente esse processo.
+*QGIS plugin that filters the active vector layer by the selected features, choosing the most suitable field automatically. Interface in English and Portuguese.*
 
-# Principais Funcionalidades:
+## Como funciona
 
-- **Seleção Inteligente de Campos:** O plugin prioriza campos como 'fid' ou 'id' e considera a presença de substrings como 'id', 'cod' ou 'co_' nos nomes dos campos para identificar potenciais chaves únicas.
-- **Otimização para Camadas Editáveis e Não Editáveis:** Adaptando-se às capacidades de diferentes tipos de camadas, o plugin garante que a filtragem seja aplicada de forma eficaz em uma ampla gama de fontes de dados vetoriais.
-- **Criação Automática de Campo Auxiliar:** Para camadas editáveis que não possuem um campo adequado para filtragem, o plugin cria e preenche um campo 'id_row_nr', permitindo uma filtragem precisa baseada na ordem das linhas. Os valores desse campo são atualizados cada vez que o plugin é usado, evitando duplicidade nos valores das feições.
-- **Tratamento de Campos de Texto:** Ao filtrar por campos de texto, o plugin ajusta automaticamente a sintaxe do filtro para usar aspas simples, garantindo a compatibilidade com a formatação SQL esperada pelo QGIS.
-- **Interface Amigável:** Integrado à interface do QGIS, o plugin adiciona um botão à barra de ferramentas e uma entrada no menu de Plugins, facilitando o acesso e a utilização.
+O plugin procura um campo com valores únicos e sem nulos, nesta ordem:
 
-# Exemplo de Caso de Uso:
-Planejadores urbanos podem usar o Filtra Selecionados para aplicar rapidamente filtros baseados em feições selecionadas, economizando tempo ao trabalhar com camadas complexas ou provenientes de fontes como WFS.
+1. chave primária;
+2. campos inteiros com `fid`, `id` ou `cod` no nome;
+3. campos de texto com `id`, `cod` ou `nome` no nome;
+4. outros campos inteiros, de texto e decimais.
 
-# Público-Alvo:
-- Usuários inciantes ou avançados do QGIS que precisam aplicar filtros em camadas vetoriais com base em feições selecionadas, incluindo profissionais como geógrafos, topógrafos, geólogos, engenheiros e analistas GIS.
+Se nenhum campo servir:
 
-# Benefícios:
+- **Arquivos editáveis e camadas temporárias:** o plugin pergunta se pode criar o campo `id_row_nr` com números sequenciais. Nada é alterado sem a sua confirmação.
+- **Bancos de dados, CSV, WFS e camadas não editáveis:** o plugin avisa e mantém o filtro que já existia.
 
-- Automatização do processo de identificação de campos para filtragem.
-- Compatibilidade total com camadas WFS e outras fontes não editáveis.
-- Criação automática de campos em camadas vetoriais para garantir funcionalidade em qualquer situação.
-- Integração perfeita com o fluxo de trabalho do QGIS.
+## Como usar
 
-#Compatibilidade:
+1. Selecione as feições na camada ativa.
+2. Clique no botão **Filtra Selecionados** na barra de ferramentas ou use o menu **Complementos → Filtra Selecionados**.
+3. Uma mensagem mostra quantas feições foram filtradas e o campo utilizado.
 
-- Versões do QGIS: Compatível com a versão 3.0 ou superior.
-- Sistemas operacionais: Testado em Windows, MacOS e Linux.
+A seta ao lado do botão abre as outras opções:
 
-#Como Usar:
+- **Voltar ao filtro anterior:** desfaz uma etapa por vez, até o filtro que a camada tinha no início.
+- **Retomar filtro:** reaplica o que foi desfeito, como o "Refazer" de um editor de texto. Um filtro novo descarta essas etapas.
+- **Inverter filtro:** troca as feições visíveis pelas ocultas. Um segundo clique desfaz.
+- **Remover filtro:** mostra todas as feições.
 
-1. Selecione as feições na camada ativa que você deseja usar como base para o filtro.
-2. Clique no botão `Filtra Selecionados` na barra de ferramentas ou vá para `Plugins` > `Filtra Selecionados`.
-3. O plugin analisará a camada e aplicará o filtro com base nas feições selecionadas, utilizando o campo mais adequado.
-4. Uma mensagem será exibida na barra de status do QGIS, informando o resultado da operação.
+Para refinar, selecione entre as feições já filtradas e clique de novo no botão. O histórico é guardado por camada enquanto o QGIS estiver aberto.
 
-# Documentação e Suporte:
+Camadas em edição não aceitam filtro no QGIS: salve ou cancele a edição antes.
 
-- Suporte: https://github.com/TiagoJoseMS/Filtra_Selecionados/issues.
-- Idiomas: Disponível em Português e Inglês.
+## Instalação
 
-# Licença:
-Este plugin é distribuído sob a licença **GNU General Public License v2 ou posterior (GPLv2+)**.
+No QGIS, abra **Complementos → Gerenciar e Instalar Complementos**, procure por "Filtra Selecionados" e clique em **Instalar**.
 
-# Contribuição
-- Este plugin é open-source e está aberto para colaboração no repositório oficial do projeto.
+## Requisitos
 
-#Notas Finais:
-- O Filtra Selecionados representa um avanço significativo na usabilidade e eficiência do QGIS, especialmente para contextos que exigem filtragem de feições selecionadas. Feedback da comunidade é bem-vindo para melhorias futuras.
+QGIS 3.16 ou superior. Não exige pacotes Python adicionais.
+
+## Histórico de versões
+
+### 3.1
+- Novo: voltar ao filtro anterior e retomar o que foi desfeito, etapa por etapa, com histórico por camada
+- Novo: inverter filtro, que troca as feições visíveis pelas ocultas
+- Novo: remover filtro
+- Segurança: consultas SQL montadas a partir de texto foram removidas; a chave primária agora vem da API do QGIS
+- Alterado: pede confirmação antes de criar ou renumerar o campo `id_row_nr`
+- Corrigido: mensagem de sucesso quando o filtro não tinha sido aplicado (valores com apóstrofo, campos de data, camadas em edição)
+- Corrigido: campos únicos de inteiro de 64 bits eram ignorados, e o `id_row_nr` era criado sem necessidade
+- Corrigido: valores nulos não eram detectados
+- Corrigido: GeoJSON, FlatGeobuf e outros formatos editáveis eram recusados
+- Corrigido: o filtro anterior e a seleção eram perdidos quando nenhum campo servia
+- Alterado: muito mais rápido em camadas grandes
+- Alterado: a versão mínima passa a ser o QGIS 3.16
+
+### 3.0
+- Compatibilidade com Qt6
+
+## Contribuição
+
+Erros e sugestões: https://github.com/TiagoJoseMS/Filtra_Selecionados/issues
+
+## Licença
+
+GNU General Public License v2.0. Veja o arquivo [LICENSE](LICENSE).
 
 ## Autor
 
-Tiago José M Silva - [tiago.moraessilva@hotmail.com](mailto:tiago.moraessilva@hotmail.com)
-
+Tiago José M Silva · [@TiagoJoseMS](https://github.com/TiagoJoseMS)
